@@ -6,12 +6,19 @@ import React
 @objc(RNBlues)
 class RnBluesManager: RCTEventEmitter, ReceiverManagerDelegate {
     private lazy var receiverManager: ReceiverManager = {
-        ReceiverManager(delegate: self, sendEvent: sendRNEvent)
+        ReceiverManager(delegate: self, sendEvent: { [weak self] event, body in
+            self?.sendRNEvent(event: event, body: body)
+        })
     }()
 
     private lazy var bluetoothManager: BluetoothManager = {
-        BluetoothManager(receiverManager: receiverManager, sendEvent: sendRNEvent)
+        BluetoothManager(receiverManager: receiverManager, sendEvent: { [weak self] event, body in
+            self?.sendRNEvent(event: event, body: body)
+        })
     }()
+
+    private var hasListeners = false
+    private var isInvalidated = false
     
     private lazy var scanner = BluetoothScannerManager()
     
@@ -41,7 +48,23 @@ class RnBluesManager: RCTEventEmitter, ReceiverManagerDelegate {
         return "RNBlues"
     }
     
+    override func startObserving() {
+        hasListeners = true
+    }
+
+    override func stopObserving() {
+        hasListeners = false
+    }
+
+    override func invalidate() {
+        isInvalidated = true
+        bluetoothManager.unregisterAll()
+        receiverManager.unregisterAuthorizationReceiver()
+        super.invalidate()
+    }
+
     private func sendRNEvent(event: EventType, body: [String: Any]?) {
+        guard !isInvalidated, hasListeners, callableJSModules != nil else { return }
         sendEvent(withName: event.eventName, body: body)
     }
     
