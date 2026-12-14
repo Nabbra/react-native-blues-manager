@@ -1,6 +1,6 @@
 {
   "name": "@nabbra/react-native-blues-manager",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "A package for connecting Bluetooth devices based on A2dp profile in react-native based application.",
   "keywords": [
     "react-native",
