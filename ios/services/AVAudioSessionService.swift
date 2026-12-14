@@ -3,7 +3,7 @@ import AVFoundation
 @objc
 class AVAudioSessionService: NSObject {
     private let audioSession = AVAudioSession.sharedInstance()
-   
+
     @objc
     func getConnectedDevices() -> [[String: Any]] {
         return audioSession.currentRoute.outputs
@@ -16,7 +16,7 @@ class AVAudioSessionService: NSObject {
                 ).map()
             }
     }
-    
+
     @objc
     func getConnectedDevice() -> [String: Any]? {
         return getConnectedDevices().first

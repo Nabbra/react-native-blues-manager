@@ -6,26 +6,26 @@ import React
 class A2dpConnectionReceiver: NSObject {
     private var callback: A2dpConnectionCallbackContract
     private var connectedDeviceUID: String?
-    
+
     init(callback: A2dpConnectionCallbackContract) {
         self.callback = callback
         super.init()
-        
+
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(audioRouteChanged),
             name: AVAudioSession.routeChangeNotification,
             object: nil
         )
-        
+
         updateCurrentDevice()
     }
-    
+
     @objc
     private func audioRouteChanged(_ notification: Notification) {
         updateCurrentDevice()
     }
-    
+
     private func updateCurrentDevice() {
         let session = AVAudioSession.sharedInstance()
         if let output = session.currentRoute.outputs.first(where: { $0.portType == .bluetoothA2DP }) {
@@ -42,7 +42,7 @@ class A2dpConnectionReceiver: NSObject {
             }
         }
     }
-    
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
